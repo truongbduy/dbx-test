@@ -1,0 +1,7 @@
+order_id,customer_id,order_date,order_status,order_total_vnd
+ORD-001,CUST-001,2026-12-01,completed,250000
+ORD-002,CUST-002,2026-12-01,completed,120000
+ORD-003,CUST-003,2026-12-01,cancelled,180000
+ORD-004,CUST-001,2026-12-02,completed,320000
+ORD-005,CUST-004,2026-12-02,pending,90000
+ORD-006,CUST-002,2026-12-02,completed,150000
