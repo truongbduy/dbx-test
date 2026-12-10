@@ -1,0 +1,51 @@
+resources:
+  jobs:
+    bronze_job:
+      name: bronze-orders-${bundle.target}
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: create_raw_orders
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ${workspace.file_path}/src/bronze/create_raw_orders.sql
+              source: WORKSPACE
+            parameters:
+              target_table: ${var.catalog}.bronze.raw_orders
+
+        - task_key: load_orders_001
+          depends_on:
+            - task_key: create_raw_orders
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ${workspace.file_path}/src/bronze/load_orders.sql
+              source: WORKSPACE
+            parameters:
+              target_table: ${var.catalog}.bronze.raw_orders
+              source_file: /Volumes/${var.catalog}/bronze/landing/orders_sample.csv
+              batch_id: orders_001
+
+        - task_key: load_orders_002
+          depends_on:
+            - task_key: load_orders_001
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ${workspace.file_path}/src/bronze/load_orders.sql
+              source: WORKSPACE
+            parameters:
+              target_table: ${var.catalog}.bronze.raw_orders
+              source_file: /Volumes/${var.catalog}/bronze/landing/orders_batch_002.csv
+              batch_id: orders_002
+
+        - task_key: check_raw_orders
+          depends_on:
+            - task_key: load_orders_002
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ${workspace.file_path}/tests/integration/check_raw_orders.sql
+              source: WORKSPACE
+            parameters:
+              target_table: ${var.catalog}.bronze.raw_orders

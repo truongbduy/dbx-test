@@ -1,0 +1,28 @@
+bundle:
+  name: dbx-test
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for this target.
+  warehouse_id:
+    description: ID of an existing Pro or Serverless SQL warehouse.
+
+sync:
+  exclude:
+    - tests/fixtures/**
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog: retail_dev
+  uat:
+    variables:
+      catalog: retail_uat
+  prod:
+    variables:
+      catalog: retail_prod
