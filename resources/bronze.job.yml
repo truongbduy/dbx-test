@@ -49,3 +49,26 @@ resources:
               source: WORKSPACE
             parameters:
               target_table: ${var.catalog}.bronze.raw_orders
+
+        - task_key: build_order_vault
+          depends_on:
+            - task_key: check_raw_orders
+          notebook_task:
+            notebook_path: ../src/silver/build_order_vault.py
+            base_parameters:
+              catalog: ${var.catalog}
+
+        - task_key: check_order_vault
+          depends_on:
+            - task_key: build_order_vault
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ${workspace.file_path}/tests/integration/check_order_vault.sql
+              source: WORKSPACE
+            parameters:
+              source_table: ${var.catalog}.bronze.raw_orders
+              hub_order: ${var.catalog}.silver_vault.hub_order
+              hub_customer: ${var.catalog}.silver_vault.hub_customer
+              link_table: ${var.catalog}.silver_vault.link_customer_order
+              sat_table: ${var.catalog}.silver_vault.sat_order
